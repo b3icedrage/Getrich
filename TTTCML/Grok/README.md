@@ -40,3 +40,6 @@ APK: app/build/outputs/apk/debug/app-debug.apk
 - NVIDIA free-tier access and limits depend on your account; free access is not guaranteed unlimited.
 - Android may pause background WebView rendering. Keep GROK in the foreground.
 - Trading sites may restrict desktop spoofing or embedded browsers; verify login/session behavior on-device.
+
+## Multi-agent trading desk upgrade
+See [GROK_AI_DESK_UPGRADE.md](GROK_AI_DESK_UPGRADE.md) for the seven-agent design, responsive dashboard layout, decision contract, safety invariants and acceptance tests. The specification is committed; the seven-agent UI and analysis pipeline are not yet implemented in the APK.
