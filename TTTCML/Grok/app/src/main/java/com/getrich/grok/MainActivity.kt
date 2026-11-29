@@ -174,7 +174,7 @@ private fun GrokScreen() {
             Column(Modifier.padding(8.dp)) {
                 Text("CHART WORKSPACE", style = MaterialTheme.typography.titleMedium)
                 Box(Modifier.fillMaxWidth().height(520.dp).clipToBounds()) {
-                    AndroidView(Modifier.fillMaxSize(), factory = { ctx ->
+                    AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
                         WebView(ctx).apply {
                             settings.javaScriptEnabled = true
                             settings.domStorageEnabled = true
