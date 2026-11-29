@@ -5,7 +5,7 @@ plugins {
 android {
  namespace = "com.getrich.grok"
  compileSdk = 34
- defaultConfig { applicationId = "com.getrich.grokdesk"; minSdk = 24; targetSdk = 34; versionCode = 3; versionName = "1.2.0" }
+ defaultConfig { applicationId = "com.getrich.grokdesk"; minSdk = 24; targetSdk = 34; versionCode = 4; versionName = "1.3.0" }
  buildTypes {
   debug { }
   release { isMinifyEnabled = false }
