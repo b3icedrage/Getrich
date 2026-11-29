@@ -2,7 +2,7 @@
 
 GROK is a desktop-style Android browser with a read-only, seven-role chart review dashboard for Pocket Option Demo.
 
-## Current implementation
+## Broker profile update (1.3.0)\n- Deriv MT5 Demo profile is selected by default and displays server `Deriv-Demo`.\n- Deriv MT5 Real profile is displayed separately as locked and displays server `DerivSVG-Server`.\n- The profile selector is informational only: this build does not connect to MT5, read account balances, or submit MT5 orders.\n- Deriv Options and Pocket Option remain separate products and are not connected by the MT5 profile selector.\n\n## Current implementation
 - Android-native Kotlin + Jetpack Compose + WebView.
 - Default destination: Pocket Option Demo; login, 2FA and CAPTCHA are user-only.
 - NVIDIA NIM vision model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
