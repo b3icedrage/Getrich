@@ -54,8 +54,11 @@ private fun GrokScreen() {
     var url by remember { mutableStateOf(DEFAULT_URL) }
     var apiKey by remember { mutableStateOf("") }
     var savedKey by remember { mutableStateOf("") }
-    var strategy by remember { mutableStateOf("Review visible chart structure, momentum, volatility and risk. Prefer WAIT when evidence is incomplete.") }
+    var strategyMode by remember { mutableStateOf("EMA9_VWAP") }
+    var strategy by remember { mutableStateOf("EMA 9 / VWAP crossover: 3-minute chart. EMA9 crossing above VWAP is a bullish CALL candidate; crossing below VWAP is a bearish PUT candidate. The source video says to watch the next 60 seconds. Require a completed, clearly visible crossover; do not infer from a screenshot if the cross is ambiguous. Treat this as a setup to evaluate, not an instruction to trade.") }
     var interval by remember { mutableIntStateOf(5) }
+    val emaVwapRule = "EMA 9 / VWAP crossover: 3-minute chart. EMA9 crossing above VWAP is a bullish CALL candidate; crossing below VWAP is a bearish PUT candidate. The source video says to watch the next 60 seconds. Require a completed, clearly visible crossover; do not infer from a screenshot if the cross is ambiguous. Treat this as a setup to evaluate, not an instruction to trade."
+    val vwapBandRule = "VWAP band strategy: VWAP band multiplier #1 = 1 and #2 = 2.7; calculation timeframe = chart; wait for timeframe candle close. The source video explicitly shows an exit warning if a candle goes outside VWAP band #2 or price crosses through EMA 9. The entry rule is not sufficiently legible in the source video: do not invent one and do not issue a directional entry proposal from this preset alone. Assess visible context and WAIT unless the user supplies a complete entry rule."
     var autoScan by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var analysis by remember { mutableStateOf<DeskAnalysis?>(null) }
@@ -148,8 +151,14 @@ private fun GrokScreen() {
             OutlinedButton(onClick = { GrokSecureStore.saveApiKey(context, ""); savedKey = ""; apiKey = ""; autoScan = false; log("Stored key cleared.") }) { Text("Clear key") }
         }
         Text(if (savedKey.isNotBlank()) "NVIDIA key stored on this device" else "NVIDIA key not configured", style = MaterialTheme.typography.bodySmall)
-        OutlinedTextField(value = strategy, onValueChange = { strategy = it }, Modifier.fillMaxWidth(),
-            label = { Text("Analysis instructions") }, minLines = 2, maxLines = 4)
+        Text("STRATEGY PRESETS", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            FilterChip(selected = strategyMode == "EMA9_VWAP", onClick = { strategyMode = "EMA9_VWAP"; strategy = emaVwapRule }, label = { Text("EMA 9 / VWAP") })
+            FilterChip(selected = strategyMode == "VWAP_BANDS", onClick = { strategyMode = "VWAP_BANDS"; strategy = vwapBandRule }, label = { Text("VWAP Bands") })
+            FilterChip(selected = strategyMode == "CUSTOM", onClick = { strategyMode = "CUSTOM"; strategy = "Review visible chart structure, momentum, volatility and risk. Prefer WAIT when evidence is incomplete." }, label = { Text("Custom") })
+        }
+        OutlinedTextField(value = strategy, onValueChange = { strategy = it; strategyMode = "CUSTOM" }, Modifier.fillMaxWidth(),
+            label = { Text("Selected strategy rules (editable)") }, minLines = 3, maxLines = 6)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.weight(1f)) {
                 Text("Automatic analysis scans", style = MaterialTheme.typography.titleSmall)
