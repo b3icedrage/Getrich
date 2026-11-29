@@ -3,13 +3,25 @@
 ## User's available accounts
 The user reports having accounts with PO Trade Ltd (Pocket Option) and Deriv. Treat these as separate broker integrations with separate credentials, account identifiers, permissions, execution adapters, and audit logs.
 
-The user's Deriv portfolio screenshot shows CFDs | Standard (MT5), Options, and Deriv Exchange. The user then opened the CFDs | Standard account details. Visible non-secret metadata:
+The user's Deriv portfolio screenshot shows CFDs | Standard (MT5), Options, and Deriv Exchange. Two separate CFDs | Standard MT5 account detail screens were provided:
+
+### Deriv Real MT5 account
 - Account name: CFDs | Standard
 - Broker entity: Deriv (SVG) LLC
 - MT5 server label: DerivSVG-Server
 - Platform/product: Deriv MT5 Standard CFDs
 - Displayed balance at screenshot time: 0.00 USD
-Do not store or repeat the account login ID from the screenshot; it is not needed for this integration plan.
+- Mode: Real; GROK must keep this account locked and must not select it by default.
+
+### Deriv Demo MT5 account
+- Account name: CFDs | Standard
+- Broker entity: Deriv.com Limited
+- MT5 server label: Deriv-Demo
+- Platform/product: Deriv MT5 Standard CFDs
+- Displayed balance at screenshot time: 10,000.00 USD
+- Mode: Demo; this is the default account for GROK's analysis and paper-testing workflow.
+
+Do not store or repeat either account login ID from screenshots; they are not needed for this integration plan. Do not infer that knowing the server labels provides permission or an API for order execution.
 
 ## Verified public API position as of 2026-11-29
 
@@ -17,10 +29,10 @@ Do not store or repeat the account login ID from the screenshot; it is not neede
 Deriv's official legacy API documentation has a specific MT5 API section. It lists account-management operations such as account list, settings, account creation, password management, deposits, and withdrawals. Crucially, Deriv explicitly states that trading on MT5 is not supported via its APIs and directs users to the Deriv MT5 application for trading.
 
 Therefore:
-- The user's DerivSVG-Server is useful MT5 account metadata, but it does not create an official order-execution API.
+- The user's DerivSVG-Server and Deriv-Demo labels are useful MT5 account metadata, but they do not create an official order-execution API.
 - Do not build or advertise direct automatic DMT5 order placement through Deriv's public API.
 - Do not substitute private endpoints, reverse-engineered WebSockets, browser sessions, or credential scraping.
-- GROK may continue screenshot/chart analysis and paper trading for this account.
+- GROK may continue screenshot/chart analysis and simulated paper trading for these MT5 accounts.
 - MT5 Expert Advisor automation normally requires a supported desktop MT5 terminal environment; do not claim an Android-only MT5 EA is running.
 
 Official MT5 API documentation:
@@ -58,7 +70,7 @@ Official operator materials:
 - https://pocketoption.com/pdf/po_trade/offer_en.pdf
 
 ## Implementation decision
-1. Deriv MT5 Standard (DerivSVG-Server): analysis and paper-trading only from GROK; no direct order execution via Deriv's public API.
+1. Deriv MT5 Standard: record both server labels (Real: DerivSVG-Server; Demo: Deriv-Demo), default to Demo for analysis/paper testing, and keep Real locked. No direct order execution via Deriv's public MT5 API.
 2. Deriv Options: a separate official API adapter is technically documented for Options contracts, subject to explicit user confirmation and secure OAuth setup.
 3. Deriv Exchange: do not assume it shares the Options API or MT5 route; verify its own official API support before integration.
 4. PO Trade Ltd / Pocket Option: analysis-only unless official API documentation and demo access are provided and verified.
