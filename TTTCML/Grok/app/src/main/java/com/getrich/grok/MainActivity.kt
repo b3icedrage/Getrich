@@ -65,6 +65,7 @@ private fun GrokScreen() {
     var lastScan by remember { mutableStateOf("Not scanned yet") }
     var logs by remember { mutableStateOf(listOf("GROK ready • Pocket Option Demo • read-only analysis")) }
     var acknowledged by remember { mutableStateOf(false) }
+    var mt5Profile by remember { mutableStateOf("DEMO") }
 
     fun log(message: String) {
         val stamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
@@ -131,6 +132,25 @@ private fun GrokScreen() {
                 Text("SAFETY STATUS", style = MaterialTheme.typography.titleMedium)
                 Text("MANUAL MODE • NO BROKER ORDERS • NO AI CLICKS OR TYPING", color = MaterialTheme.colorScheme.primary)
                 Text("Analysis approval only acknowledges the report. You must place any demo trade yourself in Pocket Option.")
+            }
+        }
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("MT5 ACCOUNT PROFILES", style = MaterialTheme.typography.titleMedium)
+                Text("DEMO is the default workspace. These are profile labels only; GROK does not connect to MT5 or submit orders.", style = MaterialTheme.typography.bodySmall)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    FilterChip(selected = mt5Profile == "DEMO", onClick = { mt5Profile = "DEMO"; log("Deriv MT5 Demo profile selected.") }, label = { Text("DEMO") })
+                    FilterChip(selected = mt5Profile == "REAL_LOCKED", onClick = { mt5Profile = "REAL_LOCKED"; log("Real profile preview opened. Trading remains locked.") }, label = { Text("REAL • LOCKED") })
+                }
+                if (mt5Profile == "DEMO") {
+                    Text("ACTIVE PROFILE: Deriv CFDs Standard • Server: Deriv-Demo", color = MaterialTheme.colorScheme.primary)
+                    Text("Demo balance shown in your screenshot: $10,000 USD. Recheck the live balance in MT5 before relying on it.", style = MaterialTheme.typography.bodySmall)
+                } else {
+                    Text("REAL PROFILE: Deriv CFDs Standard • Server: DerivSVG-Server", color = MaterialTheme.colorScheme.error)
+                    Text("LOCKED — no real-account connection, credentials, order routing or execution is available in this build.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { mt5Profile = "DEMO"; log("Returned to Demo profile. Real remains locked.") }) { Text("Return to Demo") }
+                }
+                Text("Deriv Options and Pocket Option remain separate products and are not connected to this MT5 profile selector.", style = MaterialTheme.typography.bodySmall)
             }
         }
         OutlinedTextField(value = url, onValueChange = { url = it }, Modifier.fillMaxWidth(), label = { Text("Website (default: Pocket Option Demo)") }, singleLine = true)
