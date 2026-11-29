@@ -1,14 +1,33 @@
 # GROK broker support matrix — PO Trade Ltd and Deriv
 
 ## User's available accounts
-The user reports having accounts with PO Trade Ltd (Pocket Option) and Deriv. Treat these as two separate broker integrations with separate credentials, account identifiers, permissions, execution adapters, and audit logs.
+The user reports having accounts with PO Trade Ltd (Pocket Option) and Deriv. Treat these as separate broker integrations with separate credentials, account identifiers, permissions, execution adapters, and audit logs.
+
+The user's Deriv portfolio screenshot shows CFDs | Standard (MT5), Options, and Deriv Exchange. The user then opened the CFDs | Standard account details. Visible non-secret metadata:
+- Account name: CFDs | Standard
+- Broker entity: Deriv (SVG) LLC
+- MT5 server label: DerivSVG-Server
+- Platform/product: Deriv MT5 Standard CFDs
+- Displayed balance at screenshot time: 0.00 USD
+Do not store or repeat the account login ID from the screenshot; it is not needed for this integration plan.
 
 ## Verified public API position as of 2026-11-29
 
-### Deriv
-Deriv publishes official REST and WebSocket API documentation. The documented WebSocket API includes authenticated trading operations such as proposal, buy, sell, contract status, and contract updates. The current API overview describes these as Options-platform trading operations, with separate authenticated demo and real WebSocket endpoints. OAuth 2.0 and Personal Access Token authentication are documented.
+### Deriv MT5 / DMT5
+Deriv's official legacy API documentation has a specific MT5 API section. It lists account-management operations such as account list, settings, account creation, password management, deposits, and withdrawals. Crucially, Deriv explicitly states that trading on MT5 is not supported via its APIs and directs users to the Deriv MT5 application for trading.
 
-Important scope distinction: the public API documentation reviewed here describes Deriv Options contract trading. It does not establish that this same API can place trades in a Deriv MT5 (DMT5) account. Do not label the Deriv Options API as an MT5 API. Verify the user's exact account type before choosing the adapter.
+Therefore:
+- The user's DerivSVG-Server is useful MT5 account metadata, but it does not create an official order-execution API.
+- Do not build or advertise direct automatic DMT5 order placement through Deriv's public API.
+- Do not substitute private endpoints, reverse-engineered WebSockets, browser sessions, or credential scraping.
+- GROK may continue screenshot/chart analysis and paper trading for this account.
+- MT5 Expert Advisor automation normally requires a supported desktop MT5 terminal environment; do not claim an Android-only MT5 EA is running.
+
+Official MT5 API documentation:
+- https://legacy-docs.deriv.com/docs/mt5
+
+### Deriv Options / Deriv Trader
+Deriv publishes official REST and WebSocket API documentation for its Options trading platform. Documented authenticated WebSocket operations include proposal, buy, sell, contract status, and contract updates. This is a distinct product integration and must not be labelled as MT5 execution.
 
 Official references:
 - https://developers.deriv.com/docs/
@@ -17,12 +36,13 @@ Official references:
 - https://developers.deriv.com/docs/trading/
 - https://developers.deriv.com/docs/best-practices/
 
-Security requirements from Deriv's documentation:
+Security requirements:
 - Prefer OAuth 2.0 authorization with user consent where available.
 - Request least-privilege scopes; never collect the user's Deriv password.
 - Do not embed long-lived PATs in source code, APKs, public repositories, or logs.
-- Deriv documents one-time authenticated WebSocket URLs obtained from an OTP endpoint; refresh them before reconnecting.
+- Use the documented one-time authenticated WebSocket URL flow and refresh URLs before reconnecting.
 - Implement connection backoff, request correlation, error handling, fresh proposals, and duplicate-order safeguards.
+- Keep Demo and Real endpoints/accounts isolated.
 
 ### PO Trade Ltd / Pocket Option
 PO Trade Ltd's public offer describes trading through the company's Client Area / Trading Terminal. In the public official materials reviewed for this project, no public developer trading API or official API reference was identified. This is not proof that no private partner integration exists; ask broker support for written confirmation and official documentation.
@@ -37,20 +57,12 @@ Official operator materials:
 - https://pocketoption.com/
 - https://pocketoption.com/pdf/po_trade/offer_en.pdf
 
-## Required user clarification
-Ask which Deriv product/account the user intends GROK to trade:
-1. Deriv Options / Deriv Trader account (official documented API route appears applicable); or
-2. Deriv MT5 / DMT5 account (requires separate confirmation of an authorized MT5 execution interface).
-
-Also request only the non-secret server/platform label shown in the Deriv account details if DMT5 is selected. Never request account passwords, PATs, OAuth codes, tokens, or session data in chat.
-
-## Implementation order
-1. Build a Deriv Options adapter only if the user confirms that is the intended Deriv account.
-2. Keep Deriv Demo and Real separate; Demo selected and execution disarmed by default.
-3. Implement quote/proposal preview, risk validation, order placement, contract monitoring, and audit logging against official documented endpoints.
-4. Use a secure authorization flow; do not put long-lived tokens in the APK.
-5. Do not enable Live trading until separate explicit activation and a successful demo test.
-6. Keep PO Trade Ltd / Pocket Option as analysis-only unless official API documentation is provided and verified.
+## Implementation decision
+1. Deriv MT5 Standard (DerivSVG-Server): analysis and paper-trading only from GROK; no direct order execution via Deriv's public API.
+2. Deriv Options: a separate official API adapter is technically documented for Options contracts, subject to explicit user confirmation and secure OAuth setup.
+3. Deriv Exchange: do not assume it shares the Options API or MT5 route; verify its own official API support before integration.
+4. PO Trade Ltd / Pocket Option: analysis-only unless official API documentation and demo access are provided and verified.
+5. Keep all real-money modes disabled until the relevant official execution route is established, demo-tested, and explicitly enabled by the user.
 
 ## Status
 This is a documented integration decision, not an implemented API client. No broker is connected and no trades can be submitted by this build.
