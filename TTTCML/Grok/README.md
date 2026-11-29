@@ -1,45 +1,41 @@
 # GROK for Android
 
-GROK is a personal desktop-style browser with optional NVIDIA Nemotron vision chart analysis. It defaults to Pocket Option Demo.
+GROK is a desktop-style Android browser with a read-only, seven-role chart review dashboard for Pocket Option Demo.
 
-## Code map
-- app/src/main/java/com/getrich/grok/MainActivity.kt — Compose UI, desktop WebView, monitoring loop and approval dialog.
-- NvidiaVisionService.kt — NVIDIA NIM vision request and JSON parsing.
-- WebActionInjector.kt — constrained page click/type helpers and order-control checks.
-- GrokSecureStore.kt — encrypted on-device NVIDIA key storage.
-- .github/workflows/grok-android.yml — independent APK build.
+## Current implementation
+- Android-native Kotlin + Jetpack Compose + WebView.
+- Default destination: Pocket Option Demo; login, 2FA and CAPTCHA are user-only.
+- NVIDIA NIM vision model: `nvidia/nemotron-3.5-super-vl-120b-a12b`.
+- Seven role-based reviews: Market Scanner, Technical Analyst, AI Predictor, Bull Analyst, Bear Analyst, Risk Manager and Chief Trading Officer.
+- The seven roles are produced by one model response; they are not seven independent model calls.
+- Manual Scan Now and optional 5/15-minute read-only scans.
+- Responsive vertically scrolling dashboard with chart workspace, bull/bear panel, decision review and audit timeline.
+- NVIDIA API key stored with Android EncryptedSharedPreferences.
 
-## Requirements
-- Android 7.0+ (API 24); Android 10+ recommended.
-- JDK 17 and Android SDK 34 for local builds.
-- NVIDIA API key with access to nvidia/nemotron-3.5-super-vl-120b-a12b.
+## Safety
+- DEMO-first research tool. It is not a broker-certified trading client.
+- AI analysis is read-only: the model cannot click, type, or interact with the broker website.
+- No broker order API or automated order submission exists in the analysis flow.
+- Acknowledge Proposal only records that the user reviewed the analysis; it does not execute any action.
+- Keep use to Pocket Option Demo. Do not use a real-money account.
+- Risk Manager veto is final. Missing/unclear chart evidence, unknown/closed market state, stale data, missing balance or stake context forces WAIT.
+- Proposed stake is capped at 3% of the visible demo balance. No balance means no proposal.
+- Model outputs can be wrong. Verify all evidence yourself; never treat scenarios as guarantees.
+- NVIDIA API access, model availability and free-tier limits depend on NVIDIA account access.
 
-## Build locally
-From this directory run:
-    gradle assembleDebug
-APK: app/build/outputs/apk/debug/app-debug.apk
+## Build
+The GitHub Actions workflow `.github/workflows/grok-android.yml` builds a debug APK on pushes to this folder and uploads the artifact as `GROK-Android-APK`. The app ID is `com.getrich.grokdesk` to avoid package conflicts with the older GROK build.
 
-## Build from your phone
-1. Open the repository Actions tab.
-2. Select GROK Android Build and tap Run workflow.
-3. Download the GROK-debug-apk artifact after success.
+For a local build, use JDK 17, Android SDK 34 and Gradle 8.7:
+```sh
+cd TTTCML/Grok
+gradle assembleDebug
+```
+APK output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## First run
-1. Install GROK and keep Manual Mode selected.
-2. Open Pocket Option Demo and sign in yourself. Complete 2FA/CAPTCHA yourself.
-3. Enter your NVIDIA API key in the masked field and tap Save key securely.
-4. Set your chart strategy prompt and choose 5 or 15 minutes.
-5. Enable AI Agent Mode. Keep the app in the foreground and device awake during testing.
-
-## Safety and limitations
-- Demo-first research prototype, not a broker-certified trading client.
-- Does not call a broker trading API; it operates within the loaded website.
-- AI typing into password, OTP, 2FA and payment/security fields is blocked.
-- Order-related controls (Buy, Sell, Order, Confirm, Submit, Place Order, Call, Put, Higher, Lower) trigger a screenshot approval dialog and pause the agent. Approval authorizes one staged page action only.
-- Browser text can be misleading or hidden; no client-side keyword guard guarantees detection of every order control. Review every screenshot and use Demo only.
-- NVIDIA free-tier access and limits depend on your account; free access is not guaranteed unlimited.
-- Android may pause background WebView rendering. Keep GROK in the foreground.
-- Trading sites may restrict desktop spoofing or embedded browsers; verify login/session behavior on-device.
-
-## Multi-agent trading desk upgrade
-See [GROK_AI_DESK_UPGRADE.md](GROK_AI_DESK_UPGRADE.md) for the seven-agent design, responsive dashboard layout, decision contract, safety invariants and acceptance tests. The specification is committed; the seven-agent UI and analysis pipeline are not yet implemented in the APK.
+1. Install GROK and keep it in Manual Mode.
+2. Open Pocket Option Demo and sign in yourself.
+3. Enter your NVIDIA API key in the masked field and save it securely.
+4. Tap Scan Now. The app must remain in the foreground while capturing the chart.
+5. Review all seven role findings, the Risk Manager status and the Chief Officer decision. Any acknowledgement is review-only; place any demo trade manually yourself, if at all.
