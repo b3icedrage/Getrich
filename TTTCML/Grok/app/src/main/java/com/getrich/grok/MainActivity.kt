@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,6 +50,7 @@ private fun GrokScreen() {
     val context = LocalContext.current
     val webState = remember { mutableStateOf<WebView?>(null) }
     val service = remember { NvidiaVisionService() }
+    val scope = rememberCoroutineScope()
     var url by remember { mutableStateOf(DEFAULT_URL) }
     var apiKey by remember { mutableStateOf("") }
     var savedKey by remember { mutableStateOf("") }
@@ -155,7 +157,7 @@ private fun GrokScreen() {
             }
             Switch(checked = autoScan, onCheckedChange = { if (savedKey.startsWith("nvapi-")) autoScan = it else log("Save NVIDIA key first.") })
         }
-        Button(onClick = { kotlinx.coroutines.MainScope().launch { scanNow() } }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        Button(onClick = { scope.launch { scanNow() } }, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text(if (busy) "Analyzing…" else "SCAN NOW")
         }
         Text("Last scan: $lastScan", style = MaterialTheme.typography.bodySmall)
