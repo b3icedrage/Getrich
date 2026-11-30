@@ -13,10 +13,20 @@ class SecureCredentials(context: Context) {
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
-    fun save(appId: String, token: String) {
-        prefs.edit().putString("app_id", appId.trim()).putString("pat", token.trim()).apply()
-    }
+
+    fun saveAppId(appId: String) { prefs.edit().putString("app_id", appId.trim()).apply() }
     fun appId(): String = prefs.getString("app_id", "").orEmpty()
-    fun token(): String = prefs.getString("pat", "").orEmpty()
+    fun saveOAuthToken(token: String, expiresAtMillis: Long) {
+        prefs.edit().putString("oauth_access_token", token)
+            .putLong("oauth_expires_at", expiresAtMillis).apply()
+    }
+    fun oauthToken(): String = prefs.getString("oauth_access_token", "").orEmpty()
+    fun oauthExpiresAt(): Long = prefs.getLong("oauth_expires_at", 0L)
+    fun savePendingOAuth(state: String, verifier: String) {
+        prefs.edit().putString("oauth_state", state).putString("oauth_verifier", verifier).apply()
+    }
+    fun pendingState(): String = prefs.getString("oauth_state", "").orEmpty()
+    fun pendingVerifier(): String = prefs.getString("oauth_verifier", "").orEmpty()
+    fun clearPendingOAuth() { prefs.edit().remove("oauth_state").remove("oauth_verifier").apply() }
     fun clear() { prefs.edit().clear().apply() }
 }
